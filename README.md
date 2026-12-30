@@ -2,6 +2,35 @@
 
 Explore audio in real time with an annotated oscilloscope, a logarithmic spectrum, a scrolling spectrogram and a sound-reactive Orbit animation.
 
+Play a file, use your microphone, share a tab’s audio or experiment with a built-in test tone. Record a take to replay or download it.
+
+![Waveglass showing a sine wave changing from 220 Hz to 440 Hz and back in a fixed 20 ms window](media/pitch.gif)
+
+**What changes when the pitch goes up?** At 220 Hz, one cycle takes 4.55 ms. At 440 Hz, it takes 2.27 ms. Twice as many cycles fit on the screen while the peaks stay the same height.
+
+## Video demos
+
+Both clips run for 12 seconds and include captions and test tones.
+
+- **[Pitch and amplitude (MP4)](media/tone.mp4?raw=true)** — Hear the tone rise an octave, then watch the peaks shrink as the sound gets quieter at a steady pitch.
+- **[A frequency sweep in three views (MP4)](media/sweep.mp4?raw=true)** — Follow the peaks in Spectrum, trace their paths in Spectrogram, then see the same sound animate Orbit.
+
+## Reading a sound
+
+The screenshots below show the same instant in a frequency sweep. Select either image for a closer look.
+
+| Spectrum | Spectrogram |
+| --- | --- |
+| [![Spectrum with a tall fundamental peak and a series of smaller harmonics](media/spectrum.png)](media/spectrum.png) | [![Spectrogram showing the fundamental and harmonics rising and falling together over ten seconds](media/spectrogram.png)](media/spectrogram.png) |
+| Each peak shows a frequency present at that instant. The tallest peak is the strongest. | Each band traces a frequency over time. Brighter colors show stronger signals. |
+
+<details>
+<summary>See the annotated waveform and all five signal measurements</summary>
+
+![Waveglass measuring a 220 Hz harmonic tone at 80% peak amplitude, with one cycle marked above the waveform](media/waveform.png)
+
+</details>
+
 ## Run locally
 
 Open `index.html` in a modern browser. For microphone or tab capture, use localhost or an HTTPS host. With Python installed, run this command in the repository and visit [localhost:8080](http://localhost:8080).
