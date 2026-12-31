@@ -109,6 +109,7 @@ metrics.forEach(([name, symbol, color, unit, caption], index) => {
         example +
         '</b>',
     );
+    addExperiment(name);
   };
   $('metrics').append(button);
 });
@@ -133,6 +134,7 @@ function show(html) {
 $('guide').onclick = () =>
   show(`
   <h2>Explore a sound</h2>
+  <p><b>Learn by comparing.</b> Open Learn to switch between examples. Select a note or metric to try a silent experiment. In Spectrum, choose a colored region to learn what to listen for.</p>
   <p><b>Start with a sine wave.</b> Choose Sine and press Play. Move Frequency from 220 to 440 Hz. Count twice as many cycles in the same time. Each cycle is half as long.</p>
   <p><b>Change its height.</b> Raise Amplitude and watch the peaks grow. The speaker slider controls listening volume independently.</p>
   <p><b>Try a song.</b> Open or drop a file, connect your microphone, or share a tab with audio enabled. Live inputs stay out of the speakers to prevent feedback. Record saves the current input for replay or download during this session.</p>
@@ -201,11 +203,13 @@ function updateUI() {
   $('record').disabled = !window.MediaRecorder;
   $('record').title = recorder ? 'Stop recording' : 'Record current input';
   document.querySelectorAll('.take button').forEach((btn) => (btn.disabled = !!recorder));
+  updateLesson();
   draw();
 }
 function measure() {
   analysis.wave.set(samples.subarray(samples.length - analysis.size));
   analysis.measure();
+  updateNote();
   appendSpectrum(analysis, context?.currentTime || 0, source === 'tone' && !running);
   updateMetrics();
 }
@@ -216,6 +220,8 @@ function draw() {
     tone: source === 'tone',
     duration: parseFloat($('span').value),
     labels: $('labels').checked,
+    regions: $('regions').checked,
+    selectedBand,
     animate: running && !frozen,
   });
 }
@@ -246,6 +252,7 @@ function setTone() {
   const amplitude = $('amp').value / 100;
   $('freqText').textContent = frequency + ' Hz';
   $('ampText').textContent = $('amp').value + '%';
+  markExample();
   const series = coefficients($('shape').value, frequency, rate);
   if (osc) {
     osc.setPeriodicWave(
@@ -527,6 +534,8 @@ for (const tab of document.querySelectorAll('[data-mode]')) {
     updateAxis();
     $('spanBox').hidden = $('labels').parentElement.hidden = mode !== 'wave';
     $('legend').hidden = mode !== 'history';
+    updateRegions();
+    updateLesson();
     graph.setAttribute('aria-label', tab.textContent + ' · ' + $('axis').textContent);
     previousTrace = null;
     draw();
@@ -560,5 +569,6 @@ document.onkeydown = (event) => {
   }
 };
 new ResizeObserver(draw).observe(graph);
+initLearning();
 setTone();
 updateUI();

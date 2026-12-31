@@ -19,6 +19,11 @@ let pointer;
 let lastColumn = null;
 let previousTrace;
 let phase = 0;
+let spectrumFrequency;
+
+function regionAt(hz) {
+  return bands.find((band) => hz >= band.low && hz < band.high) || bands.at(-1);
+}
 
 function resetPlot() {
   raster.clearRect(0, 0, 300, 320);
@@ -118,6 +123,25 @@ function plot(a, samples, options) {
   const fromLog = (fraction) => 20 * (maxHz / 20) ** fraction;
   const isHistory = mode === 'history';
   const isWave = mode === 'wave';
+  if (mode === 'spectrum' && options.regions) {
+    spectrumFrequency = (x, y) => {
+      if (x < left || x > right || y < top - 6 || y > bottom) return null;
+      return fromLog((x - left) / width);
+    };
+    pen.save();
+    for (const band of bands) {
+      if (band.low >= maxHz) break;
+      const x = left + width * logX(band.low);
+      const end = left + width * logX(Math.min(maxHz, band.high));
+      const active = options.selectedBand === band;
+      pen.fillStyle = band.color;
+      pen.globalAlpha = active ? 0.18 : 0.045;
+      pen.fillRect(x, top, end - x, height);
+      pen.globalAlpha = active || !options.selectedBand ? 1 : 0.5;
+      pen.fillRect(x, top - 5, end - x - 1, active ? 5 : 3);
+    }
+    pen.restore();
+  }
   const grid = '#a6b7d51f';
   const gradient = pen.createLinearGradient(left, 0, right, 0);
   ['#4af4d0', '#52dfff', '#898aff', '#c589ff', '#ff88ce'].forEach((color, i) =>
@@ -286,6 +310,7 @@ function plot(a, samples, options) {
   else
     reading =
       Math.round((binAt(fraction) * a.rate) / a.size) + ' Hz · ' + a.db[binAt(fraction)].toFixed(1) + ' dBFS';
+  if (mode === 'spectrum' && options.regions) reading += ' · ' + regionAt(fromLog(fraction)).name;
   probe.textContent = reading;
   probe.hidden = false;
   probe.style.left = clamp(pointer.x + 10, 0, w - probe.offsetWidth - 6) + 'px';

@@ -22,6 +22,72 @@ function sample(series, cycles) {
   return value;
 }
 
+const noteNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+function nearestNote(hz) {
+  const position = 69 + 12 * Math.log2(hz / 440);
+  const midi = Math.round(position);
+  return {
+    name: noteNames[midi % 12] + (Math.floor(midi / 12) - 1),
+    target: 440 * 2 ** ((midi - 69) / 12),
+    cents: Math.round(100 * (position - midi)),
+  };
+}
+
+// Test whether the waveform repeats at the strongest peak or a lower fundamental.
+// Checking a few candidate periods keeps this inexpensive even on a phone.
+function detectPitch(samples, analysis) {
+  const { rate, size, hz, db, rms } = analysis;
+  if (rms < 0.001 || hz < 34) return 0;
+  const end = samples.length;
+  const start = end - Math.round(rate * 0.055);
+  const stride = Math.max(1, Math.floor(rate / 16000));
+  function similarity(lag) {
+    let cross = 0;
+    let energy = 0;
+    for (let i = start; i < end; i += stride) {
+      const a = samples[i];
+      const b = samples[i - lag];
+      cross += a * b;
+      energy += a * a + b * b;
+    }
+    return energy ? (2 * cross) / energy : 0;
+  }
+  const strongest = db[Math.round((hz * size) / rate)];
+  let best = 0;
+  let confidence = 0.86;
+  for (let harmonic = 1; harmonic <= 8; harmonic++) {
+    const candidate = hz / harmonic;
+    if (candidate < 34) break;
+    if (candidate > 2050) continue;
+    if (db[Math.round((candidate * size) / rate)] < strongest - 30) continue;
+    const period = rate / candidate;
+    let lag = Math.round(period);
+    let score = similarity(lag);
+    // Refine the FFT estimate, then interpolate between adjacent samples.
+    // A low bass note can be only one or two FFT bins from zero.
+    const uncertainty = Math.min(0.2, Math.max(0.012, rate / (size * hz * 5)));
+    for (let step = Math.max(1, Math.round(period * uncertainty)); step; step = Math.floor(step / 2)) {
+      const left = similarity(lag - step);
+      const right = similarity(lag + step);
+      if (Math.max(left, right) > score) {
+        lag += left > right ? -step : step;
+        score = Math.max(left, right);
+      }
+    }
+    if (score <= confidence) continue;
+    const left = similarity(lag - 1);
+    const right = similarity(lag + 1);
+    const curve = left + right - 2 * score;
+    const offset = curve < 0 ? (left - right) / (2 * curve) : 0;
+    best = rate / (lag + Math.max(-0.5, Math.min(0.5, offset)));
+    // Prefer the shorter period unless a longer one fits appreciably better.
+    confidence = score + 0.025;
+    if (confidence >= 1) break;
+  }
+  return best;
+}
+
 class Analysis {
   constructor(size, rate) {
     this.size = size;

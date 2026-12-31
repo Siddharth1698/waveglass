@@ -130,6 +130,7 @@ h2 {
   width: 20px;
   height: 20px;
 }
+#learn,
 #settings,
 .outline,
 .select {
@@ -137,6 +138,7 @@ h2 {
   background: #191c22;
   color: #e4e7ec;
 }
+#learn:hover,
 #settings:hover,
 .outline:hover,
 .select:hover {
@@ -152,7 +154,8 @@ h2 {
 .sources button {
   height: 42px;
 }
-.sources button[aria-pressed='true'] {
+.sources button[aria-pressed='true'],
+#learn[aria-expanded='true'] {
   background: #14302d;
   color: var(--mint);
   border-color: #295149;
@@ -331,7 +334,7 @@ input[type='checkbox'] {
   margin: 0 4px;
   background: linear-gradient(90deg, #101321, #503389, #be5caa, #ffa245, #fcffd1);
 }
-canvas {
+#graph {
   display: block;
   width: 100%;
   height: clamp(280px, 38vh, 470px);
@@ -570,7 +573,7 @@ input[type='number'] {
 #scope:is(:fullscreen, .full) .display {
   flex: 1;
 }
-#scope:is(:fullscreen, .full) canvas {
+#scope:is(:fullscreen, .full) #graph {
   position: absolute;
   inset: 48px 0 0;
   height: calc(100% - 48px);
@@ -719,7 +722,7 @@ input[type='number'] {
   #spanBox > svg {
     display: none;
   }
-  canvas {
+  #graph {
     height: clamp(245px, 33vh, 340px);
   }
   .transport {
@@ -803,5 +806,222 @@ input[type='number'] {
   }
   .metric {
     padding: 12px 9px;
+  }
+}
+
+#learn svg,
+#note svg {
+  color: var(--mint);
+}
+#note {
+  background: #16232a;
+  border: 1px solid #29404a;
+  height: 30px;
+  font-size: 12px;
+  gap: 7px;
+  padding: 0 10px;
+}
+#note:hover {
+  border-color: var(--mint);
+}
+#noteName {
+  color: var(--mint);
+  font-weight: 650;
+}
+#note svg {
+  width: 15px;
+}
+#tuning:empty {
+  display: none;
+}
+#lesson {
+  background: linear-gradient(110deg, #142525, #13191f 75%);
+  border: 1px solid #28403f;
+  padding: 11px 20px 17px;
+  border-radius: 15px;
+  margin-bottom: 18px;
+}
+#lesson > .row,
+.lesson-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#lesson nav {
+  gap: 22px;
+}
+#lesson nav button {
+  padding: 0;
+  font-size: 13px;
+}
+#lesson nav button[aria-pressed='true'] {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+#closeLesson {
+  margin-right: -8px;
+}
+.lesson-body {
+  gap: 18px;
+  margin-top: 6px;
+}
+#instruction {
+  margin: 0;
+  line-height: 1.55;
+  color: #e3e9ec;
+  max-width: 78ch;
+}
+#examples button {
+  height: 36px;
+  border-color: #3a5758;
+  color: #e0f3ef;
+  font-size: 13px;
+}
+#examples button[aria-pressed='true'] {
+  color: #0d2220;
+  background: var(--mint);
+  border-color: transparent;
+}
+#bands {
+  padding: 2px 22px 16px;
+  background: #0d1016;
+}
+#bandButtons {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#bandButtons button {
+  flex: 1;
+  height: 32px;
+  font-size: 12px;
+  padding: 0 8px;
+  color: #d6dae1;
+  gap: 6px;
+}
+#bandButtons button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#bandButtons button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #ffffff07;
+}
+#bandInfo {
+  text-align: center;
+  margin: 9px 0 0;
+  font-size: 13px;
+  color: #b8bfcc;
+  line-height: 1.5;
+}
+#bandInfo b {
+  color: var(--accent);
+  font-weight: 600;
+  margin-right: 6px;
+}
+.experiment {
+  border: 1px solid #31404b;
+  background: #10151c;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 22px;
+}
+.experiment label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  font-size: 13px;
+  gap: 15px;
+}
+.experiment output {
+  color: var(--mint);
+  font: 14px var(--mono);
+}
+.experiment canvas {
+  display: block;
+  width: 100%;
+  height: 64px;
+  margin: 18px 0 8px;
+}
+.experiment p {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  .lesson-body {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #bands {
+    padding: 0 10px 12px;
+  }
+  #bandButtons button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+}
+@media (max-width: 600px) {
+  #axis,
+  #tuning {
+    display: none;
+  }
+  #note {
+    margin-right: auto;
+    font-size: 11px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  #legend i {
+    width: 46px;
+  }
+  #learn {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 6px;
+    height: 37px;
+  }
+  #lesson {
+    padding: 6px 12px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  #lesson nav {
+    flex: 1;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  #lesson nav button {
+    font-size: clamp(10px, 3vw, 13px);
+  }
+  #examples button {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  #bandInfo {
+    font-size: 12px;
+  }
+  #scope:is(:fullscreen, .full) .display {
+    min-height: 210px;
+  }
+}
+@media (max-width: 365px) {
+  #note svg,
+  #learn svg {
+    display: none;
+  }
+  #note {
+    padding: 0 4px;
+  }
+  .chart-options {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  #legend i {
+    width: 28px;
   }
 }
