@@ -1,5 +1,7 @@
 # Waveglass
 
+**[Try Waveglass in your browser →](https://siddharth1698.github.io/waveglass/)**
+
 Explore audio in real time with an annotated oscilloscope, a logarithmic spectrum, a scrolling spectrogram and a sound-reactive Orbit animation.
 
 Play a file, use your microphone, share a tab’s audio or experiment with a built-in test tone. Record a take to replay or download it.
